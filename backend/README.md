@@ -1,4 +1,4 @@
-# ScrapWorld backend
+# Scrapshop managemnt system backend
 
 Spring Boot REST API for the existing React application. The admin dashboard provides administrator-only access to customer, product, order, and paid-revenue metrics.
 
@@ -46,19 +46,6 @@ The default connection is `jdbc:mysql://localhost:3306/scrapworld`. Override it 
 $env:DB_URL = "jdbc:mysql://localhost:3306/scrapworld?serverTimezone=UTC"
 ```
 
-`DB_USERNAME`, `DB_PASSWORD`, and `JWT_SECRET` are required. The application intentionally has no checked-in credentials or JWT signing key. Keep the generated signing key stable across restarts and use a secret manager in production. For production, provide these settings through environment variables or a secret manager rather than a local `.env` file.
-
-## Run with Docker Compose (local development)
-
-Set `DB_USERNAME`, `DB_PASSWORD`, `MYSQL_ROOT_PASSWORD`, and `JWT_SECRET` in `backend/.env`. Use strong, unique values; `backend/.env` is ignored by Git. Then, from the `backend` directory, run:
-
-```powershell
-docker compose up --build
-```
-
-Compose starts MySQL and the backend, waits for MySQL to become healthy, and connects to the database using the Compose service name `mysql` (not `localhost`). It activates the `dev` profile so Hibernate creates the local schema. This setup is for local development only; do not use the `dev` profile or the Compose database volume as a production database.
-
-For a hosted container deployment with an external MySQL service, set `DB_URL` to that service's reachable JDBC URL, along with `DB_USERNAME`, `DB_PASSWORD`, and `JWT_SECRET` in the hosting platform's secret/environment settings. Do not use `localhost` for a database running outside the backend container. Apply the reviewed production schema before deployment; the default profile validates rather than creates or updates tables.
 
 ## 3. Run the application
 
@@ -177,9 +164,6 @@ Login request:
   "rememberMe": false
 }
 ```
-
-Successful login returns the user and `tokenType: "Bearer"` and sets the signed JWT in an `HttpOnly` cookie. The JWT is intentionally omitted from the JSON body: JavaScript cannot read it, which reduces token theft in an XSS incident. The cookie is sent automatically by Axios. `rememberMe` selects a session cookie/15-minute token or a persistent 30-day cookie/token.
-
 Example login response:
 
 ```json
@@ -194,16 +178,6 @@ Example login response:
   }
 }
 ```
-
-HttpOnly cookies mitigate token exfiltration compared with `localStorage`, which is readable by injected JavaScript, but cookies require CSRF protections. This implementation uses a separate CSRF cookie/header, `SameSite=Lax`, credentialed CORS restricted to one configured frontend origin, and supports enabling `Secure` for HTTPS. Keep the frontend and API on the same site in production; cross-site deployments need an explicit cookie/CORS review.
-
-### Password recovery
-
-The forgot-password and reset-password pages are placeholders only. Email verification, secure time-limited reset tokens and email delivery are not configured, so the UI explicitly says password recovery is unavailable.
-
-### Postman checks
-
-Import [`postman/ScrapWorld-Auth.postman_collection.json`](./postman/ScrapWorld-Auth.postman_collection.json) and run the requests in order. The collection covers successful registration, duplicate/invalid email, password mismatch, successful/failed/incomplete login, anonymous access to a protected endpoint, and customer access to an admin endpoint. It obtains the CSRF token first and relies on Postman's localhost cookie jar for the HttpOnly login cookie.
 
 ### Tests
 
