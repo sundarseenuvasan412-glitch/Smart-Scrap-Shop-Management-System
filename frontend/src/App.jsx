@@ -15,7 +15,16 @@ import { CheckoutPage, CustomerOrdersPage, OrderConfirmationPage } from './pages
 import './App.css'
 
 const currentYear = new Date().getFullYear()
-const publicPaths = new Set(['/', '/login', '/register', '/forgot-password', '/reset-password'])
+const publicPaths = new Set([
+  '/',
+  '/scrap-materials',
+  '/about-us',
+  '/contact',
+  '/login',
+  '/register',
+  '/forgot-password',
+  '/reset-password',
+])
 
 const materials = [
   {
